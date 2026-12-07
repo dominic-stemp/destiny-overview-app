@@ -4,50 +4,36 @@
 import math
 
 # ----------------------------------------------------
-# TIC MAP
+# PORTFOLIO COSTS (% p.a.)
 # ----------------------------------------------------
-TIC_MAP: dict[str, float] = {
-    "Destiny Market Enhanced Portfolio":          1.14,
-    "Destiny Moderate Portfolio":                 1.05,
-    "Destiny Conservative Portfolio":             0.94,
-    "Destiny Defensive Portfolio":                0.78,
-    "Destiny Global Enhanced Portfolio":          1.24,
-    "Destiny Sharia Portfolio":                   1.09,
-    "Destiny Money Market Portfolio":             0.23,
-    "Destiny Passive Market Enhanced Portfolio":  0.27,
-    "Destiny Passive Moderate Portfolio":         0.26,
-    "Destiny Passive Conservative Portfolio":     0.25,
-    "Destiny Passive Defensive Portfolio":        0.23,
+# Per portfolio: (fixed costs = underlying managers, performance fees, trading costs).
+# Variable costs = performance fees + trading costs.
+# Investment management fee (TIC) = fixed costs + variable costs.
+# To update costs, change only this table.
+PORTFOLIO_COSTS: dict[str, tuple[float, float, float]] = {
+    "Destiny Market Enhanced Portfolio":          (0.47, 0.44, 0.14),
+    "Destiny Moderate Portfolio":                 (0.45, 0.40, 0.13),
+    "Destiny Conservative Portfolio":             (0.43, 0.35, 0.10),
+    "Destiny Defensive Portfolio":                (0.39, 0.29, 0.06),
+    "Destiny Global Enhanced Portfolio":          (0.58, 0.27, 0.09),
+    "Destiny Sharia Portfolio":                   (0.86, 0.00, 0.00),
+    "Destiny Money Market Portfolio":             (0.23, 0.00, 0.00),
+    "Destiny Passive Market Enhanced Portfolio":  (0.23, 0.00, 0.05),
+    "Destiny Passive Moderate Portfolio":         (0.22, 0.00, 0.04),
+    "Destiny Passive Conservative Portfolio":     (0.21, 0.00, 0.03),
+    "Destiny Passive Defensive Portfolio":        (0.21, 0.00, 0.02),
 }
 
-# Fixed/base vs variable (performance fee) breakdown of each portfolio's TIC.
-# TIC_MAP above = TIC_BASE_MAP + TIC_VARIABLE_MAP, rounded to 2 decimals.
-TIC_BASE_MAP: dict[str, float] = {
-    "Destiny Market Enhanced Portfolio":          0.47,
-    "Destiny Moderate Portfolio":                 0.45,
-    "Destiny Conservative Portfolio":             0.43,
-    "Destiny Defensive Portfolio":                0.39,
-    "Destiny Global Enhanced Portfolio":          0.58,
-    "Destiny Sharia Portfolio":                   1.09,
-    "Destiny Money Market Portfolio":             0.23,
-    "Destiny Passive Market Enhanced Portfolio":  0.23,
-    "Destiny Passive Moderate Portfolio":         0.22,
-    "Destiny Passive Conservative Portfolio":     0.21,
-    "Destiny Passive Defensive Portfolio":        0.21,
-}
+# Fixed/base vs variable breakdown of each portfolio's TIC (rounded to 4 dp to
+# drop floating-point noise from the additions, e.g. 0.44 + 0.14).
+TIC_BASE_MAP: dict[str, float] = {name: fixed for name, (fixed, _, _) in PORTFOLIO_COSTS.items()}
 
 TIC_VARIABLE_MAP: dict[str, float] = {
-    "Destiny Market Enhanced Portfolio":          0.667,
-    "Destiny Moderate Portfolio":                 0.598,
-    "Destiny Conservative Portfolio":             0.515,
-    "Destiny Defensive Portfolio":                0.395,
-    "Destiny Global Enhanced Portfolio":          0.657,
-    "Destiny Sharia Portfolio":                   0.000,
-    "Destiny Money Market Portfolio":             0.002,
-    "Destiny Passive Market Enhanced Portfolio":  0.047,
-    "Destiny Passive Moderate Portfolio":         0.042,
-    "Destiny Passive Conservative Portfolio":     0.041,
-    "Destiny Passive Defensive Portfolio":        0.021,
+    name: round(perf + trading, 4) for name, (_, perf, trading) in PORTFOLIO_COSTS.items()
+}
+
+TIC_MAP: dict[str, float] = {
+    name: round(TIC_BASE_MAP[name] + TIC_VARIABLE_MAP[name], 4) for name in PORTFOLIO_COSTS
 }
 
 GROWTH_RATE_PA = 0.06

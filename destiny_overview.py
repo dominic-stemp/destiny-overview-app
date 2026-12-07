@@ -71,21 +71,10 @@ def investment_mgmt_from_alloc(df, lump_sum):
 # ----------------------------------------------------
 # TIC DATA + LIFESTAGE LOGIC
 # ----------------------------------------------------
+# TIC = fixed + variable costs, from the single cost table in eac_calculator.py.
 TIC_DATA = {
-    "Portfolio": [
-        "Destiny Market Enhanced Portfolio",
-        "Destiny Moderate Portfolio",
-        "Destiny Conservative Portfolio",
-        "Destiny Defensive Portfolio",
-        "Destiny Global Enhanced Portfolio",
-        "Destiny Sharia Portfolio",
-        "Destiny Money Market Portfolio",
-        "Destiny Passive Market Enhanced Portfolio",
-        "Destiny Passive Moderate Portfolio",
-        "Destiny Passive Conservative Portfolio",
-        "Destiny Passive Defensive Portfolio",
-    ],
-    "TIC": [1.14, 1.05, 0.94, 0.78, 1.24, 1.09, 0.23, 0.27, 0.26, 0.25, 0.23],
+    "Portfolio": list(TIC_MAP.keys()),
+    "TIC": list(TIC_MAP.values()),
 }
 TIC_DF = pd.DataFrame(TIC_DATA)
 
